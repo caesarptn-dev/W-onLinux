@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W-onLinux OS — Open Source for Windows Phone 8.1</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #2563eb;
+    --accent2: #1d4ed8;
+    --green: #3fb950;
+    --yellow: #e3b341;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 56px;
+  }
+
+  .nav-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-logo .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: #fff;
+  }
+
+  .nav-links { display: flex; gap: 1.5rem; margin-left: auto; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.8rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .badge-star {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    color: var(--yellow);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .badge-star:hover { background: var(--border); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem 2rem;
+  }
+
+  .repo-path {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .repo-path span { color: var(--accent); }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(90deg, #e6edf3, #8b949e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 640px;
+    margin-bottom: 2rem;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .tag {
+    background: rgba(37,99,235,0.12);
+    border: 1px solid rgba(37,99,235,0.3);
+    color: #60a5fa;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+  }
+  .tag.green {
+    background: rgba(63,185,80,0.1);
+    border-color: rgba(63,185,80,0.3);
+    color: var(--green);
+  }
+  .tag.purple {
+    background: rgba(188,140,255,0.1);
+    border-color: rgba(188,140,255,0.3);
+    color: var(--purple);
+  }
+
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 3rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--surface2); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex; flex-wrap: wrap; gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    font-size: 0.78rem;
+  }
+  .stat { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+  .stat .val { color: var(--text); font-weight: 600; }
+  .stat .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-blue { background: #2563eb; }
+  .dot-green { background: var(--green); }
+  .dot-yellow { background: var(--yellow); }
+
+  /* MAIN LAYOUT */
+  .main {
+    position: relative; z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 2rem;
+  }
+
+  @media (max-width: 700px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* README */
+  .readme {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .readme-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  .readme-body { padding: 1.5rem; }
+
+  .readme-body h2 {
+    font-family: var(--sans);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 1.5rem 0 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  .readme-body h2:first-child { margin-top: 0; }
+
+  .readme-body h3 {
+    font-size: 0.9rem;
+    color: var(--text);
+    margin: 1rem 0 0.5rem;
+  }
+
+  .readme-body p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 0.75rem;
+  }
+
+  .readme-body ul {
+    list-style: none;
+    margin-bottom: 1rem;
+  }
+  .readme-body ul li {
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 2px 0;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+  .readme-body ul li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #6e7681; }
+  .code-block .cmd { color: var(--green); }
+  .code-block .flag { color: var(--purple); }
+  .code-block .str { color: var(--yellow); }
+  .code-block .kw { color: #ff7b72; }
+
+  /* STRUCTURE TREE */
+  .tree {
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.78rem;
+    line-height: 2;
+    color: var(--muted);
+    margin: 0.75rem 0;
+  }
+  .tree .folder { color: var(--yellow); }
+  .tree .file { color: var(--muted); }
+  .tree .kern { color: #60a5fa; }
+  .tree .sh { color: var(--green); }
+
+  /* ALERT BOX */
+  .alert {
+    border-left: 3px solid;
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+    font-size: 0.8rem;
+  }
+  .alert-blue {
+    background: rgba(37,99,235,0.08);
+    border-color: var(--accent);
+    color: #93c5fd;
+  }
+  .alert-yellow {
+    background: rgba(227,179,65,0.08);
+    border-color: var(--yellow);
+    color: #fde68a;
+  }
+  .alert-green {
+    background: rgba(63,185,80,0.08);
+    border-color: var(--green);
+    color: #86efac;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .side-card h4 {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+    font-family: var(--sans);
+  }
+
+  .side-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  .contrib-list { list-style: none; }
+  .contrib-list li {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .contrib-list li:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+
+  .lang-bar {
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    margin: 0.5rem 0;
+  }
+  .lang-seg { height: 100%; }
+
+  .lang-legend { display: flex; flex-direction: column; gap: 0.4rem; }
+  .lang-item {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; color: var(--muted);
+  }
+  .lang-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* DEVICES SECTION */
+  .devices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+
+  .device-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+  }
+  .device-card .dname { color: var(--text); font-weight: 600; }
+  .device-card .dstatus { color: var(--green); font-size: 0.68rem; }
+  .device-card .dstatus.wip { color: var(--yellow); }
+  .device-card .dstatus.planned { color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* PULSE */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .live-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    margin-right: 4px;
+  }
+
+  /* COPY BUTTON */
+  .code-wrap { position: relative; }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { color: var(--text); background: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">W</div>
+    W-onLinux
+  </div>
+  <div class="nav-links">
+    <a href="#readme">README</a>
+    <a href="#contribute">Contribute</a>
+    <a href="#devices">Devices</a>
+    <span class="badge-star">⭐ Star this project</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="repo-path"><span>W-onLinux</span> / W-onLinux-OS</div>
+  <h1>W-onLinux OS</h1>
+  <p class="hero-desc">
+    An open-source Linux-based operating system built for Windows Phone 8.1 devices. 
+    Breathe new life into your Lumia and other WP8.1 hardware by running a real Linux kernel. 
+    Community-driven. Free forever.
+  </p>
+
+  <div class="tags">
+    <span class="tag green">open-source</span>
+    <span class="tag">linux</span>
+    <span class="tag">windows-phone-8.1</span>
+    <span class="tag">arm</span>
+    <span class="tag purple">kernel</span>
+    <span class="tag">lumia</span>
+    <span class="tag">embedded</span>
+  </div>
+
+  <div class="hero-btns">
+    <a class="btn btn-primary" href="https://github.com" target="_blank">
+      ⑂ Fork on GitHub
+    </a>
+    <a class="btn btn-outline" href="https://github.com" target="_blank">
+      ↓ Clone Repository
+    </a>
+    <a class="btn btn-outline" href="#contribute">
+      🤝 How to Contribute
+    </a>
+    <a class="btn btn-outline" href="#kernel">
+      🐧 Upload Your Kernel
+    </a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="dot dot-blue"></span>
+      Language: <span class="val">C / Shell / Makefile</span>
+    </div>
+    <div class="stat">
+      License: <span class="val">GPL-2.0</span>
+    </div>
+    <div class="stat">
+      <span class="live-dot"></span>
+      Status: <span class="val">Active Development</span>
+    </div>
+    <div class="stat">
+      Platform: <span class="val">ARM (Qualcomm)</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- README -->
+  <div class="readme" id="readme">
+    <div class="readme-header">
+      📄 README.md
+    </div>
+    <div class="readme-body">
+
+      <h2>🐧 What is W-onLinux?</h2>
+      <p>
+        W-onLinux is a community-built, open-source operating system that ports Linux to 
+        Windows Phone 8.1 hardware — specifically Qualcomm Snapdragon-based devices like the 
+        Nokia Lumia series. Our goal is to give abandoned WP8.1 devices a second life with a 
+        fully functional Linux environment.
+      </p>
+      <div class="alert alert-blue">
+        💡 <strong>Note:</strong> W-onLinux uses a custom Linux kernel provided by the project owner. 
+        If you have a working kernel for a supported device, please submit it via pull request or contact us!
+      </div>
+
+      <h2>📋 Requirements</h2>
+      <ul>
+        <li>A Windows Phone 8.1 device (see supported device list below)</li>
+        <li>Unlocked bootloader (interop-unlock or full unlock)</li>
+        <li>A Linux PC / Mac / WSL for flashing</li>
+        <li>Python 3.8+ and ADB tools installed</li>
+        <li>At least 4GB free storage on device</li>
+      </ul>
+
+      <h2 id="devices">📱 Supported Devices</h2>
+      <div class="devices-grid">
+        <div class="device-card">
+          <div class="dname">Lumia 1320</div>
+          <div class="dstatus">✅ Primary Target</div>
+        </div>
+        <div class="device-card">
+          <div class="dname">Lumia 920</div>
+          <div class="dstatus wip">🔧 WIP</div>
+        </div>
+        <div class="device-card">
+          <div class="dname">Lumia 1520</div>
+          <div class="dstatus wip">🔧 WIP</div>
+        </div>
+        <div class="device-card">
+          <div class="dname">Lumia 820</div>
+          <div class="dstatus planned">📅 Planned</div>
+        </div>
+        <div class="device-card">
+          <div class="dname">Lumia 930</div>
+          <div class="dstatus planned">📅 Planned</div>
+        </div>
+        <div class="device-card">
+          <div class="dname">HTC 8X</div>
+          <div class="dstatus planned">📅 Planned</div>
+        </div>
+      </div>
+
+      <h2>🚀 Quick Start</h2>
+
+      <h3>1. Clone the repository</h3>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="comment"># Clone W-onLinux</span>
+<span class="cmd">git clone</span> https://github.com/W-onLinux/W-onLinux-OS.git
+<span class="cmd">cd</span> W-onLinux-OS
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+
+      <h3>2. Fork and contribute</h3>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="comment"># Fork via GitHub CLI</span>
+<span class="cmd">gh repo fork</span> W-onLinux/W-onLinux-OS <span class="flag">--clone</span>
+
+<span class="comment"># Or manually add your kernel</span>
+<span class="cmd">cp</span> your-kernel.img <span class="str">./kernels/lumia-1320/</span>
+<span class="cmd">git add</span> . <span class="flag">&&</span> <span class="cmd">git commit</span> <span class="flag">-m</span> <span class="str">"add: Lumia 1320 kernel"</span>
+<span class="cmd">git push</span> origin main
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+
+      <h3>3. Build the OS image</h3>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="cmd">./scripts/build.sh</span> <span class="flag">--device</span> <span class="str">lumia-1320</span> <span class="flag">--kernel</span> <span class="str">./kernels/lumia-1320/kernel.img</span>
+
+<span class="comment"># Output: out/w-onlinux-lumia1320.img</span>
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+
+      <h3>4. Flash to device</h3>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="comment"># Boot to bootloader first, then:</span>
+<span class="cmd">fastboot flash</span> boot out/w-onlinux-lumia1320.img
+<span class="cmd">fastboot reboot</span>
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+
+      <h2>🗂️ Project Structure</h2>
+      <div class="tree">
+W-onLinux-OS/<br>
+├── <span class="folder">kernels/</span>              <span class="comment"># Device-specific kernels</span><br>
+│   ├── <span class="folder">lumia-1320/</span><br>
+│   │   ├── <span class="kern">kernel.img</span>     <span class="comment"># ← your kernel goes here</span><br>
+│   │   └── <span class="file">config</span><br>
+│   └── <span class="folder">lumia-920/</span><br>
+├── <span class="folder">rootfs/</span>               <span class="comment"># Linux root filesystem</span><br>
+├── <span class="folder">scripts/</span><br>
+│   ├── <span class="sh">build.sh</span>          <span class="comment"># Build automation</span><br>
+│   ├── <span class="sh">flash.sh</span>          <span class="comment"># Flashing helper</span><br>
+│   └── <span class="sh">setup-env.sh</span>      <span class="comment"># Dev environment setup</span><br>
+├── <span class="folder">drivers/</span>              <span class="comment"># Device drivers (contribute here!)</span><br>
+├── <span class="folder">docs/</span>                 <span class="comment"># Documentation</span><br>
+├── <span class="file">CONTRIBUTING.md</span><br>
+├── <span class="file">LICENSE</span>               <span class="comment"># GPL-2.0</span><br>
+└── <span class="file">README.md</span>
+      </div>
+
+      <h2 id="contribute">🤝 How to Contribute</h2>
+      <div class="alert alert-green">
+        <strong>We need your help!</strong> W-onLinux is community-driven. Whether you're a kernel hacker, 
+        driver developer, or just someone with a Lumia collecting dust — you can contribute.
+      </div>
+
+      <h3>Ways to contribute</h3>
+      <ul>
+        <li>Submit a working kernel image for a supported device</li>
+        <li>Write or port device drivers (GPU, touchscreen, WiFi, modem)</li>
+        <li>Improve the build scripts and toolchain</li>
+        <li>Test on real hardware and report issues</li>
+        <li>Write documentation and tutorials</li>
+        <li>Help with package management and userland</li>
+      </ul>
+
+      <h3>Submitting your kernel</h3>
+      <p>The project owner will provide the base kernel. If you have a kernel that works on your device:</p>
+      <div class="code-wrap">
+        <div class="code-block">
+<span class="comment"># 1. Fork the repo</span>
+<span class="comment"># 2. Add your kernel image:</span>
+<span class="cmd">mkdir</span> <span class="flag">-p</span> kernels/<span class="str">your-device</span>/
+<span class="cmd">cp</span> your-kernel.img kernels/<span class="str">your-device</span>/kernel.img
+
+<span class="comment"># 3. Add device info</span>
+<span class="cmd">echo</span> <span class="str">"DEVICE=Lumia 1320
+SOC=MSM8226
+ARCH=ARMv7
+RAM=1GB"</span> > kernels/<span class="str">your-device</span>/device.conf
+
+<span class="comment"># 4. Open a Pull Request on GitHub</span>
+        </div>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+
+      <div class="alert alert-yellow">
+        ⚠️ <strong>Kernel License:</strong> All kernels submitted must be compatible with GPL-2.0. 
+        Do not submit proprietary or WHQL-signed binaries unless you own the rights.
+      </div>
+
+      <h2>📜 License</h2>
+      <p>W-onLinux OS is licensed under the <strong>GNU General Public License v2.0 (GPL-2.0)</strong>. 
+      All contributions must be compatible with this license. See <code>LICENSE</code> for details.</p>
+
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="side-card">
+      <h4>About</h4>
+      <p>Open-source Linux OS for Windows Phone 8.1 devices. Fork it, build it, flash it.</p>
+    </div>
+
+    <div class="side-card">
+      <h4>Languages</h4>
+      <div class="lang-bar">
+        <div class="lang-seg" style="width:55%;background:#f97316;"></div>
+        <div class="lang-seg" style="width:25%;background:#3b82f6;"></div>
+        <div class="lang-seg" style="width:12%;background:#a855f7;"></div>
+        <div class="lang-seg" style="width:8%;background:#22c55e;"></div>
+      </div>
+      <div class="lang-legend">
+        <div class="lang-item"><div class="lang-dot" style="background:#f97316;"></div> C — 55%</div>
+        <div class="lang-item"><div class="lang-dot" style="background:#3b82f6;"></div> Shell — 25%</div>
+        <div class="lang-item"><div class="lang-dot" style="background:#a855f7;"></div> Makefile — 12%</div>
+        <div class="lang-item"><div class="lang-dot" style="background:#22c55e;"></div> Python — 8%</div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h4>Contributors Needed</h4>
+      <ul class="contrib-list">
+        <li>
+          <div class="avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed);">YOU</div>
+          Kernel Developer
+        </li>
+        <li>
+          <div class="avatar" style="background:linear-gradient(135deg,#059669,#0891b2);">DEV</div>
+          Driver Engineer
+        </li>
+        <li>
+          <div class="avatar" style="background:linear-gradient(135deg,#dc2626,#ea580c);">TST</div>
+          Hardware Tester
+        </li>
+        <li>
+          <div class="avatar" style="background:linear-gradient(135deg,#7c3aed,#db2777);">DOC</div>
+          Documentation
+        </li>
+      </ul>
+      <p style="margin-top:0.75rem;font-size:0.72rem;">Be the first real contributor! Fork & PR on GitHub.</p>
+    </div>
+
+    <div class="side-card">
+      <h4>Resources</h4>
+      <ul class="contrib-list">
+        <li>🔗 <a href="https://github.com/WOA-Project" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:0.78rem;">WOA Project (reference)</a></li>
+        <li>🔗 <a href="https://xda-developers.com" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:0.78rem;">XDA Developers</a></li>
+        <li>📄 <a href="#" style="color:#60a5fa;text-decoration:none;font-size:0.78rem;">Porting Guide (WIP)</a></li>
+        <li>💬 <a href="#" style="color:#60a5fa;text-decoration:none;font-size:0.78rem;">Discord Community</a></li>
+      </ul>
+    </div>
+
+    <div class="side-card" id="kernel">
+      <h4>📤 Submit Your Kernel</h4>
+      <p style="margin-bottom:0.75rem;">Have a working kernel for a WP8.1 device? Open a Pull Request with your kernel image in the <code style="color:#60a5fa;">kernels/</code> folder.</p>
+      <a class="btn btn-primary" href="https://github.com" target="_blank" style="width:100%;justify-content:center;">Open Pull Request →</a>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>W-onLinux OS — Open Source under GPL-2.0 &nbsp;|&nbsp; Built by the community, for the community</p>
+  <p style="margin-top:0.4rem;">Fork it · Clone it · Build it · Flash it</p>
+</footer>
+
+<script>
+  function copyCode(btn) {
+    const block = btn.previousElementSibling;
+    const text = block.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  }
+</script>
+</body>
+</html>
